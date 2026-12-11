@@ -297,6 +297,20 @@
   }
 }
 
+.modelToggle {
+  min-width: 0;
+  max-width: 220px;
+  height: 34px;
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 18px;
+  background-color: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
 .right {
   display: flex;
   flex-shrink: 0;

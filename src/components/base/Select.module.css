@@ -35,10 +35,16 @@
     cursor: default;
   }
 
-  > span:first-child {
+  > span:not(.arrow):not(.selectIcon) {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+}
+
+.selectIcon {
+  display: flex;
+  flex-shrink: 0;
+  margin-right: 4px;
 }
 
 .open {

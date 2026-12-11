@@ -7,9 +7,12 @@ export type Locale = 'zh-CN' | 'en-US'
 /** 主题偏好；默认跟随系统 */
 export type ThemePreference = 'light' | 'dark' | 'system'
 
-/** 本机设置，存 localStorage：API Key、语言、主题、位置、朗读音色、深度思考与智能搜索开关、侧边栏收起状态 */
+/** 本机设置，存 localStorage：连接信息、可用模型、语言、主题与界面偏好 */
 type Settings = {
+  baseUrl: string
   apiKey: string | null
+  selectedModels: string[]
+  activeModel: string | null
   locale: Locale
   themePreference: ThemePreference
   location: UserLocation | null
@@ -20,7 +23,10 @@ type Settings = {
 }
 
 const KEYS = {
+  baseUrl: 'chat-demo:base-url',
   apiKey: 'chat-demo:api-key',
+  selectedModels: 'chat-demo:selected-models',
+  activeModel: 'chat-demo:active-model',
   locale: 'chat-demo:locale',
   location: 'chat-demo:location',
   themePreference: 'chat-demo:theme-preference',
@@ -87,16 +93,39 @@ const initialThemePreference = (): ThemePreference => {
 /** 未保存过时使用服务端默认音色 stella（海星） */
 const initialTtsVoice = (): TtsVoice => (read(KEYS.ttsVoice) === 'tide' ? 'tide' : 'stella')
 
-export const useSettings = create<Settings>(() => ({
-  apiKey: read(KEYS.apiKey),
-  locale: initialLocale(),
-  location: initialLocation(),
-  themePreference: initialThemePreference(),
-  ttsVoice: initialTtsVoice(),
-  thinking: read(KEYS.thinking) === 'true',
-  search: read(KEYS.search) === 'true',
-  siderCollapsed: read(KEYS.siderCollapsed) === 'true',
-}))
+export const normalizeBaseUrl = (value: string) => value.trim().replace(/\/+$/, '')
+
+const initialSelectedModels = (): string[] => {
+  try {
+    const value: unknown = JSON.parse(read(KEYS.selectedModels) ?? '[]')
+    return Array.isArray(value)
+      ? [...new Set(value.filter((model): model is string => typeof model === 'string' && !!model))]
+      : []
+  } catch {
+    return []
+  }
+}
+
+export const useSettings = create<Settings>(() => {
+  const selectedModels = initialSelectedModels()
+  const savedActiveModel = read(KEYS.activeModel)
+  return {
+    baseUrl: normalizeBaseUrl(read(KEYS.baseUrl) ?? __API_ORIGIN__),
+    apiKey: read(KEYS.apiKey),
+    selectedModels,
+    activeModel:
+      savedActiveModel && selectedModels.includes(savedActiveModel)
+        ? savedActiveModel
+        : (selectedModels[0] ?? null),
+    locale: initialLocale(),
+    location: initialLocation(),
+    themePreference: initialThemePreference(),
+    ttsVoice: initialTtsVoice(),
+    thinking: read(KEYS.thinking) === 'true',
+    search: read(KEYS.search) === 'true',
+    siderCollapsed: read(KEYS.siderCollapsed) === 'true',
+  }
+})
 
 export const setLocale = (locale: Locale) => {
   write(KEYS.locale, locale)
@@ -119,9 +148,38 @@ export const setTtsVoice = (ttsVoice: TtsVoice) => {
   useSettings.setState({ ttsVoice })
 }
 
-export const setApiKey = (apiKey: string | null) => {
+export const setApiConnection = (baseUrl: string, apiKey: string) => {
+  const normalized = normalizeBaseUrl(baseUrl)
+  const endpointChanged = useSettings.getState().baseUrl !== normalized
+  write(KEYS.baseUrl, normalized)
   write(KEYS.apiKey, apiKey)
-  useSettings.setState({ apiKey })
+  if (endpointChanged) {
+    write(KEYS.selectedModels, null)
+    write(KEYS.activeModel, null)
+  }
+  useSettings.setState({
+    baseUrl: normalized,
+    apiKey,
+    ...(endpointChanged ? { selectedModels: [], activeModel: null } : {}),
+  })
+}
+
+export const setSelectedModels = (models: string[]) => {
+  const selectedModels = [...new Set(models)]
+  const current = useSettings.getState().activeModel
+  const activeModel =
+    current && selectedModels.includes(current) ? current : (selectedModels[0] ?? null)
+  write(KEYS.selectedModels, JSON.stringify(selectedModels))
+  write(KEYS.activeModel, activeModel)
+  useSettings.setState({ selectedModels, activeModel })
+}
+
+export const setActiveModel = (activeModel: string) => {
+  if (!useSettings.getState().selectedModels.includes(activeModel)) {
+    return
+  }
+  write(KEYS.activeModel, activeModel)
+  useSettings.setState({ activeModel })
 }
 
 export const setThinking = (thinking: boolean) => {

@@ -1,7 +1,7 @@
 {
   "name": "chat-demo",
   "version": "0.1.4",
-  "description": "基于 DeepSeek API 的静态聊天示例。",
+  "description": "面向 OpenAI 兼容接口的静态聊天应用。",
   "license": "MIT",
   "private": true,
   "type": "module",

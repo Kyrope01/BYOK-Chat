@@ -530,6 +530,28 @@ export const IconPhotoErrorFill20 = () => (
   </svg>
 )
 
+const ModelIcon = ({ size }: { size: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 20 20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden
+  >
+    <rect x={4} y={4} width={12} height={12} rx={2.5} />
+    <rect x={7.5} y={7.5} width={5} height={5} rx={1} />
+    <path d="M7 1.75V4M13 1.75V4M7 16V18.25M13 16V18.25M1.75 7H4M1.75 13H4M16 7H18.25M16 13H18.25" />
+  </svg>
+)
+
+export const IconModelOutline14 = () => <ModelIcon size={14} />
+export const IconModelOutline16 = () => <ModelIcon size={16} />
+
 /** 错误提示图标：圆环 + 感叹号，颜色跟随 currentColor */
 export const IconToastError16 = () => (
   <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">

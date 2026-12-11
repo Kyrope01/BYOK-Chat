@@ -2,9 +2,9 @@
 
 [English](README.md) | 简体中文
 
-基于 DeepSeek API 的静态聊天示例。无需应用后端，浏览器直接请求配置的 API 服务。
+面向 OpenAI 兼容接口的静态聊天应用。无需应用后端，浏览器直接请求每位用户配置的 API 服务。
 
-点击 [在线体验](https://deepseek-ai.github.io/chat-demo/) 即可使用，也可以前往 [Releases](https://github.com/deepseek-ai/deepseek-chat-demo/releases) 下载压缩包，解压后双击 `index.html` 在本地使用，无需安装或构建。首次使用时，请在设置中填写 API Key。
+点击 [在线体验](https://deepseek-ai.github.io/chat-demo/) 即可使用，也可以前往 [Releases](https://github.com/deepseek-ai/deepseek-chat-demo/releases) 下载压缩包，解压后双击 `index.html` 在本地使用，无需安装或构建。首次聊天前，请在“设置 → 数据管理”中填写服务商的 Base URL 和 API Key，再到“设置 → 模型”中获取并选择模型。
 
 ## 运行
 
@@ -29,6 +29,7 @@ pnpm build
 
 ## 功能
 
+- 可配置 OpenAI 兼容的 Base URL 和 API Key；获取服务商模型列表，并选择聊天中可用的模型。
 - 多会话、自动标题、重命名与删除；编辑提问、重新生成和切换消息分支。
 - 流式回答、深度思考、智能搜索、链接阅读与来源引用；支持停止和符合条件的继续生成。
 - 附件上传、粘贴与拖拽，语音输入和回复朗读；移动端录音时输入框首行显示实时频谱。
@@ -37,11 +38,19 @@ pnpm build
 
 ## 数据
 
-API Key 和设置保存在浏览器 localStorage，会话及附件原件保存在 IndexedDB，本地数据按浏览器用户配置和站点源（origin）隔离。发送对话、上传附件和使用语音功能时，相应内容会提交给配置的 API 服务。
+Base URL、API Key、已选模型和其他设置保存在浏览器 localStorage，会话及附件原件保存在 IndexedDB，本地数据按浏览器用户配置和站点源（origin）隔离。发送对话、上传附件和使用语音功能时，相应内容会提交给配置的 API 服务。
 
 设置中的历史导入导出使用 ZIP 格式。导入会在确认并校验成功后替换全部本地会话和附件；导出包含会话与本地可用的图片原件，不包含 API Key、设置或非图片附件原件。格式与保留范围见[历史导入导出](src/services/chat/history/README.md)。
 
 设置 → 数据管理 → 删除所有对话，会在确认后清空全部本地会话、附件原件和未发送的草稿，停止正在生成的回复并回到新对话。API Key 和其他设置保留，已上传到 API 服务的文件不受影响。
+
+## GitHub Pages 与直接调用 API
+
+构建后的应用可以部署到 GitHub Pages，并由每位访客的浏览器直接发起 API 请求。浏览器在这里是客户端，并不是部署在用户机器上的应用后端；API 服务商必须通过 CORS 允许 GitHub Pages 的站点源。预检请求需允许 `POST`、`Authorization` 和 `Content-Type`，服务商也必须返回证书有效的 HTTPS 响应。
+
+Base URL 是包含服务商所需路径的 API 根地址，例如 `https://api.openai.com/v1` 或 `https://openrouter.ai/api/v1`。应用会请求 `<Base URL>/models` 和 `<Base URL>/chat/completions`。
+
+GitHub Pages 无法替服务商添加 CORS 响应头，也无法保护共享的 API Key。如果服务商不支持浏览器 CORS，需要另建 HTTPS 代理或无服务器后端。HTTPS GitHub Pages 站点也不能调用普通 HTTP 或局域网接口，因为浏览器会拦截混合内容，并可能应用私有网络访问限制。
 
 ## 开发
 
@@ -53,9 +62,9 @@ API Key 和设置保存在浏览器 localStorage，会话及附件原件保存�
 | `pnpm lint`   | oxlint 检查         |
 | `pnpm format` | oxfmt 格式化        |
 
-[rspack.config.ts](rspack.config.ts) 默认连接 `https://api.deepseek.com`。`createConfig({ apiOrigin, devServer })` 支持自定义 API 地址和开发服务器代理。
+[rspack.config.ts](rspack.config.ts) 的初始 Base URL 为 `https://api.deepseek.com/v1`。`createConfig({ apiOrigin, devServer })` 支持自定义初始地址和开发服务器代理；用户随后可以在设置中修改 Base URL。
 
-聊天默认使用 `deepseek-flash`，通过 Anthropic 兼容的 Messages / Files API 通信；语音使用 ASR / TTS 接口。请求使用搜索、链接阅读、标题和 `latest_reminder` 等扩展，接入服务需支持相应能力。附件实际支持的格式以服务端校验为准。
+聊天使用 OpenAI 兼容的 Chat Completions 流式接口。模型发现使用 `GET /models`，只有设置中勾选的模型才会出现在聊天模型菜单中。联网搜索、服务端推理控制、附件解析和语音等能力取决于所选服务商；不支持这些扩展的接口应仅用于文本聊天。
 
 ```text
 src/

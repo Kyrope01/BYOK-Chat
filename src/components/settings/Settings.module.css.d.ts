@@ -24,6 +24,15 @@ declare const styles: {
   readonly "themeOptionSelected": string;
   readonly "description": string;
   readonly "error": string;
+  readonly "warning": string;
+  readonly "connectionActions": string;
+  readonly "modelsHeader": string;
+  readonly "modelsHeading": string;
+  readonly "fetchModelsButton": string;
+  readonly "modelsList": string;
+  readonly "modelOption": string;
+  readonly "modelsEmpty": string;
+  readonly "modelsSelected": string;
   readonly "apiKey": string;
   readonly "apiKeySaved": string;
   readonly "apiKeyInput": string;

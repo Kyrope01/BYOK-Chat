@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useAnchoredPosition, useDismiss } from './anchored.js'
 import { IconCheckOutline16, IconChevronDownOutline14 } from './icons.js'
@@ -18,6 +18,8 @@ export const Select = <T extends string>({
   placeholder,
   ariaLabel,
   className,
+  labelClassName,
+  icon,
   disabled = false,
 }: {
   value: T
@@ -26,6 +28,8 @@ export const Select = <T extends string>({
   placeholder?: string
   ariaLabel?: string
   className?: string
+  labelClassName?: string
+  icon?: ReactNode
   disabled?: boolean
 }) => {
   const [open, setOpen] = useState(false)
@@ -50,10 +54,13 @@ export const Select = <T extends string>({
         disabled={disabled}
         onClick={() => setOpen((value) => !value)}
       >
+        {icon ? <span className={styles.selectIcon}>{icon}</span> : null}
         {current ? (
-          <span lang={current.lang}>{current.label}</span>
+          <span lang={current.lang} className={labelClassName}>
+            {current.label}
+          </span>
         ) : (
-          <span className={styles.placeholder}>{placeholder}</span>
+          <span className={clsx(styles.placeholder, labelClassName)}>{placeholder}</span>
         )}
         <span className={styles.arrow}>
           <IconChevronDownOutline14 />
