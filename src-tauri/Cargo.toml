@@ -1,0 +1,24 @@
+[package]
+name = "byok-chat"
+version = "0.1.4"
+description = "BYOK chat client for OpenAI-compatible APIs"
+authors = ["BYOK Chat contributors"]
+license = "MIT"
+repository = ""
+edition = "2024"
+rust-version = "1.92"
+
+[lib]
+name = "byok_chat_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.13.0", features = [] }
+tauri-plugin-http = "2"
+tauri-plugin-log = "2"

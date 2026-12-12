@@ -3,6 +3,7 @@ import { resizeUploadImage } from '../../utils/resizeUploadImage.js'
 import { normalizeBaseUrl, useSettings } from '../settings.js'
 import { createChatCompletionRequest, readChatCompletionChunk, toStopReason } from './openai.js'
 import { readServerSentEvents } from './sse.js'
+import { transportFetch } from './transport.js'
 import type {
   ApiErrorBody,
   CreateMessageRequest,
@@ -55,7 +56,7 @@ const readErrorResponse = async (
 export const request = async (url: string, init: RequestInit): Promise<Response> => {
   let response: Response
   try {
-    response = await fetch(url, init)
+    response = await transportFetch(url, init)
   } catch (error) {
     if (init.signal?.aborted) {
       throw error

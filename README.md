@@ -50,7 +50,28 @@ The built app can be hosted on GitHub Pages and can make API calls directly from
 
 The Base URL is the API root including any path required by the provider, such as `https://api.openai.com/v1` or `https://openrouter.ai/api/v1`. The app requests `<base URL>/models` and `<base URL>/chat/completions`.
 
-GitHub Pages cannot add CORS headers to the provider or protect a shared API key. If a provider does not support browser CORS, use a separate HTTPS proxy or serverless backend. An HTTPS GitHub Pages site also cannot call a plain-HTTP or local-network endpoint because browsers block mixed content and may apply private-network-access restrictions.
+GitHub Pages cannot add CORS headers to the provider or protect a shared API key. If a provider does not support browser CORS, use the native apps below, a separate HTTPS proxy, or a serverless backend. An HTTPS GitHub Pages site also cannot call a plain-HTTP or local-network endpoint because browsers block mixed content and may apply private-network-access restrictions.
+
+## Native apps (Android APK / Linux AppImage)
+
+The same frontend is wrapped with [Tauri 2](https://v2.tauri.app/) in [`src-tauri/`](src-tauri/). In the native shell, model discovery, chat streaming, and file uploads use Tauri's Rust HTTP client instead of browser `fetch`, so provider CORS headers are not required. Requests still go directly from the device to the Base URL; there is no proxy server and the API key remains local. Normal `pnpm dev` / `pnpm build` web output is unchanged.
+
+| Command               | Description                                                   |
+| --------------------- | ------------------------------------------------------------- |
+| `pnpm desktop:dev`    | Run the desktop shell against the dev server                   |
+| `pnpm appimage:build` | Build a Linux `.AppImage`                                     |
+| `pnpm android:init`   | Generate the Android Studio project under `src-tauri/gen/`     |
+| `pnpm android:dev`    | Run on an Android device or emulator                          |
+| `pnpm android:build`  | Build an installable `.apk`                                   |
+
+Local prerequisites:
+
+- **Linux:** Rust (stable), `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, and `patchelf`. The AppImage is written to `src-tauri/target/release/bundle/appimage/`.
+- **Android:** Android Studio with SDK + NDK 27, JDK 21, Rust, and the Android Rust targets. Run `pnpm android:init` once, then `pnpm android:build`. The debug APK is written under `src-tauri/gen/android/app/build/outputs/apk/`. For a distributable release APK, configure a signing keystore as described in the [Tauri Android signing guide](https://v2.tauri.app/distribute/sign/android/).
+- On Android, HTTP Base URLs may still be blocked by the platform for non-local hosts; prefer HTTPS endpoints.
+
+The [native build workflow](.github/workflows/build-native.yml) is triggered manually from **Actions → Build native apps → Run workflow**. After both builds succeed, it creates a GitHub release titled **BYOK Chat** with tag `release` and attaches the AppImage and APK as downloadable assets. No local Rust or Android SDK is required. The CI APK is debug-signed so it can be sideloaded immediately; configure a release keystore for store distribution.
+
 
 ## Development
 
@@ -61,6 +82,7 @@ GitHub Pages cannot add CORS headers to the provider or protect a shared API key
 | `pnpm type`   | Run TypeScript type checks   |
 | `pnpm lint`   | Lint with oxlint             |
 | `pnpm format` | Format with oxfmt            |
+| `pnpm tauri`  | Run the Tauri CLI            |
 
 [rspack.config.ts](rspack.config.ts) uses `https://api.deepseek.com/v1` as the initial Base URL. Use `createConfig({ apiOrigin, devServer })` to customize that default and the development server proxy; users can then change the Base URL in Settings.
 
